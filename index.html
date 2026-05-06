@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DinStorz Chile - Equipamiento Contra Incendios</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        safety: '#D32F2F',
+                        slate: { 900: '#0f172a', 800: '#1e293b' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animaciones Personalizadas */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .zoom-hover {
+            transition: transform 0.5s ease;
+        }
+        .product-card:hover .zoom-hover {
+            transform: scale(1.05);
+        }
+        
+        /* Overlay del Modal */
+        #productModal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            backdrop-filter: blur(5px);
+        }
+        #productModal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        #modalContent {
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateY(50px) scale(0.95);
+        }
+        #productModal.open #modalContent {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Hero Parallax Simple */
+        .bg-hero {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.7)), url('https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="font-sans text-slate-800 bg-gray-50 overflow-x-hidden antialiased">
+
+    <!-- Top Bar -->
+    <div class="bg-slate-900 text-slate-300 text-xs py-2 px-4 md:px-8 flex justify-between items-center border-b border-slate-800">
+        <div class="flex space-x-6">
+            <span class="flex items-center"><i data-lucide="map-pin" class="w-3 h-3 mr-1 text-safety"></i> Santiago, Chile</span>
+            <span class="hidden md:flex items-center"><i data-lucide="award" class="w-3 h-3 mr-1 text-safety"></i> Certificación DIN / EN</span>
+        </div>
+        <div class="flex space-x-4 uppercase tracking-wider font-semibold">
+            <a href="mailto:ventas@dinstorz.cl" class="hover:text-white transition-colors">Soporte Técnico</a>
+        </div>
+    </div>
+
+    <!-- Navegación -->
+    <nav class="bg-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 md:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <span class="text-3xl font-extrabold tracking-tighter text-slate-900 uppercase">
+                        Din<span class="text-safety">Storz</span>
+                    </span>
+                    <span class="ml-2 text-xs uppercase tracking-widest text-slate-500 font-semibold border-l-2 border-slate-300 pl-2">Chile</span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center h-full">
+                    <a href="#catalogo" class="uppercase text-sm font-bold text-slate-800 hover:text-safety transition-colors tracking-wide">Catálogo de Productos</a>
+                    <a href="#especificaciones" class="uppercase text-sm font-bold text-slate-800 hover:text-safety transition-colors tracking-wide">Datos Técnicos</a>
+                    <a href="#contacto" class="bg-safety text-white px-6 py-2.5 uppercase text-sm font-bold tracking-wider hover:bg-red-800 transition-colors shadow-md rounded">Cotizar</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobileMenuBtn" class="text-slate-800 focus:outline-none">
+                        <i data-lucide="menu" class="w-7 h-7"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu Dropdown (Hidden by default) -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-slate-100 shadow-lg absolute w-full">
+            <a href="#catalogo" class="block px-4 py-4 text-sm font-bold text-slate-800 uppercase border-b border-slate-50">Catálogo de Productos</a>
+            <a href="#especificaciones" class="block px-4 py-4 text-sm font-bold text-slate-800 uppercase border-b border-slate-50">Datos Técnicos</a>
+            <a href="#contacto" class="block px-4 py-4 text-sm font-bold text-safety uppercase">Cotizar Equipo</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-hero h-[85vh] min-h-[600px] flex items-center relative overflow-hidden">
+        <!-- Overlay Grid Pattern -->
+        <div class="absolute inset-0 opacity-20 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHBhdGggZD0iTTAgMGg0MHY0MEgweiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0wIDM5LjVoNDBNMzkuNSAwdiM0MCIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDUpIiBzdHJva2Utd2lkdGg9IjEiLz48L3N2Zz4=')]"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 md:px-8 relative z-10 w-full reveal">
+            <div class="inline-block bg-safety px-3 py-1 mb-6 rounded-sm shadow-lg">
+                <span class="text-white text-xs font-bold tracking-widest uppercase">Tecnología Alemana. Resistencia Chilena.</span>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black text-white leading-tight mb-6 tracking-tighter uppercase drop-shadow-lg">
+                Ingeniería de <br/>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">Protección.</span>
+            </h1>
+            <p class="text-lg md:text-xl text-slate-200 mb-10 max-w-2xl font-light leading-relaxed">
+                Equipamiento industrial y de prevención contra incendios homologado bajo norma DIN/EN. Diseñado para soportar las exigencias extremas de la minería, puertos e industria nacional. Presiones de trabajo de hasta 25 bar.
+            </p>
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                <a href="#catalogo" class="bg-safety text-white px-8 py-4 uppercase text-sm font-bold tracking-wider hover:bg-red-700 transition-colors flex items-center justify-center rounded shadow-lg shadow-red-900/50">
+                    Ver Catálogo Técnico <i data-lucide="chevron-right" class="w-5 h-5 ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats Bar -->
+    <div class="bg-safety py-8 border-y-4 border-slate-900 relative z-20 -mt-2">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-red-800">
+            <div class="flex flex-col items-center reveal">
+                <i data-lucide="shield-alert" class="w-8 h-8 text-white mb-2"></i>
+                <span class="text-3xl font-black text-white">25 Bar</span>
+                <span class="text-red-200 text-xs uppercase tracking-widest font-bold mt-1">Presión Máxima</span>
+            </div>
+            <div class="flex flex-col items-center reveal" style="transition-delay: 100ms;">
+                <i data-lucide="git-merge" class="w-8 h-8 text-white mb-2"></i>
+                <span class="text-3xl font-black text-white">DN25-150</span>
+                <span class="text-red-200 text-xs uppercase tracking-widest font-bold mt-1">Rango de Tamaños</span>
+            </div>
+            <div class="flex flex-col items-center reveal" style="transition-delay: 200ms;">
+                <i data-lucide="thermometer-sun" class="w-8 h-8 text-white mb-2"></i>
+                <span class="text-3xl font-black text-white">+200°C</span>
+                <span class="text-red-200 text-xs uppercase tracking-widest font-bold mt-1">Sellos FKM (Viton)</span>
+            </div>
+            <div class="flex flex-col items-center reveal" style="transition-delay: 300ms;">
+                <i data-lucide="anvil" class="w-8 h-8 text-white mb-2"></i>
+                <span class="text-3xl font-black text-white">AL / BR / SS</span>
+                <span class="text-red-200 text-xs uppercase tracking-widest font-bold mt-1">Materiales Forjados</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Catálogo de Productos -->
+    <section id="catalogo" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 md:px-8">
+            <div class="mb-16 text-center reveal">
+                <h2 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tight uppercase mb-4">Línea de Productos</h2>
+                <div class="w-24 h-1 bg-safety mx-auto mb-4"></div>
+                <p class="text-slate-500 font-medium max-w-2xl mx-auto">Selecciona una categoría para ver las especificaciones técnicas detalladas, medidas de acople y normativas según nuestro catálogo oficial.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Producto 1 -->
+                <div class="product-card group relative h-96 bg-slate-900 overflow-hidden cursor-pointer shadow-lg rounded-xl reveal" onclick="openProductModal('acoples')">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-50 group-hover:opacity-70 zoom-hover" style="background-image: url('https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&q=80')"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
+                    <div class="absolute inset-0 p-8 flex flex-col justify-end">
+                        <div class="bg-safety w-14 h-14 rounded-full flex items-center justify-center mb-6 shadow-lg transform group-hover:-translate-y-2 transition-transform duration-300">
+                            <i data-lucide="link" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tighter mb-2">Acoples Storz</h3>
+                        <p class="text-slate-300 text-sm font-medium mb-6">Uniones rápidas para mangueras de succión y descarga (Serie SZT, SZF, SZM). Hasta 25 Bar.</p>
+                        <span class="text-safety font-bold uppercase tracking-wider text-xs flex items-center group-hover:text-white transition-colors">
+                            Ver Especificaciones <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Producto 2 -->
+                <div class="product-card group relative h-96 bg-slate-900 overflow-hidden cursor-pointer shadow-lg rounded-xl reveal" style="transition-delay: 100ms;" onclick="openProductModal('tapas')">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-50 group-hover:opacity-70 zoom-hover" style="background-image: url('https://images.unsplash.com/photo-1541888086225-f623259837a2?auto=format&fit=crop&q=80')"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
+                    <div class="absolute inset-0 p-8 flex flex-col justify-end">
+                        <div class="bg-safety w-14 h-14 rounded-full flex items-center justify-center mb-6 shadow-lg transform group-hover:-translate-y-2 transition-transform duration-300">
+                            <i data-lucide="shield" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tighter mb-2">Tapas Ciegas y Válvulas</h3>
+                        <p class="text-slate-300 text-sm font-medium mb-6">Tapas Storz con cadena (Serie SZC) y válvulas de hidrante en aluminio y bronce forjado.</p>
+                        <span class="text-safety font-bold uppercase tracking-wider text-xs flex items-center group-hover:text-white transition-colors">
+                            Ver Especificaciones <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Producto 3 -->
+                <div class="product-card group relative h-96 bg-slate-900 overflow-hidden cursor-pointer shadow-lg rounded-xl reveal" style="transition-delay: 200ms;" onclick="openProductModal('mangueras')">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-50 group-hover:opacity-70 zoom-hover" style="background-image: url('https://images.unsplash.com/photo-1582200388487-73d74c0e66d9?auto=format&fit=crop&q=80')"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
+                    <div class="absolute inset-0 p-8 flex flex-col justify-end">
+                        <div class="bg-safety w-14 h-14 rounded-full flex items-center justify-center mb-6 shadow-lg transform group-hover:-translate-y-2 transition-transform duration-300">
+                            <i data-lucide="droplets" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tighter mb-2">Mangueras OSW (Alemania)</h3>
+                        <p class="text-slate-300 text-sm font-medium mb-6">Mangueras industriales con presión de rotura de hasta 60 bar. Resistencia extrema al desgaste.</p>
+                        <span class="text-safety font-bold uppercase tracking-wider text-xs flex items-center group-hover:text-white transition-colors">
+                            Ver Especificaciones <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Producto 4 -->
+                <div class="product-card group relative h-96 bg-slate-900 overflow-hidden cursor-pointer shadow-lg rounded-xl reveal" onclick="openProductModal('pitones')">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-50 group-hover:opacity-70 zoom-hover" style="background-image: url('https://images.unsplash.com/photo-1502481851512-e9e2529bfbf9?auto=format&fit=crop&q=80')"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
+                    <div class="absolute inset-0 p-8 flex flex-col justify-end">
+                        <div class="bg-safety w-14 h-14 rounded-full flex items-center justify-center mb-6 shadow-lg transform group-hover:-translate-y-2 transition-transform duration-300">
+                            <i data-lucide="crosshair" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tighter mb-2">Pitones Multipropósito</h3>
+                        <p class="text-slate-300 text-sm font-medium mb-6">Pitones sin retroceso, ajuste de caudal y patrones de rociado. Cuerpo de aluminio y válvulas ABS.</p>
+                        <span class="text-safety font-bold uppercase tracking-wider text-xs flex items-center group-hover:text-white transition-colors">
+                            Ver Especificaciones <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Producto 5 -->
+                <div class="product-card group relative h-96 bg-slate-900 overflow-hidden cursor-pointer shadow-lg rounded-xl reveal" style="transition-delay: 100ms;" onclick="openProductModal('trifurcaciones')">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-50 group-hover:opacity-70 zoom-hover" style="background-image: url('https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&q=80')"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
+                    <div class="absolute inset-0 p-8 flex flex-col justify-end">
+                        <div class="bg-safety w-14 h-14 rounded-full flex items-center justify-center mb-6 shadow-lg transform group-hover:-translate-y-2 transition-transform duration-300">
+                            <i data-lucide="split" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tighter mb-2">Gemelos y Trifurcaciones</h3>
+                        <p class="text-slate-300 text-sm font-medium mb-6">Sistemas "Ball Divider" y colectores de agua. Control de válvulas independiente.</p>
+                        <span class="text-safety font-bold uppercase tracking-wider text-xs flex items-center group-hover:text-white transition-colors">
+                            Ver Especificaciones <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Producto 6 -->
+                <div class="product-card group relative h-96 bg-slate-900 overflow-hidden cursor-pointer shadow-lg rounded-xl reveal" style="transition-delay: 200ms;" onclick="openProductModal('herramientas')">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-50 group-hover:opacity-70 zoom-hover" style="background-image: url('https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&q=80')"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
+                    <div class="absolute inset-0 p-8 flex flex-col justify-end">
+                        <div class="bg-safety w-14 h-14 rounded-full flex items-center justify-center mb-6 shadow-lg transform group-hover:-translate-y-2 transition-transform duration-300">
+                            <i data-lucide="wrench" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-white uppercase tracking-tighter mb-2">Llaves y Accesorios</h3>
+                        <p class="text-slate-300 text-sm font-medium mb-6">Llaves universales para acoples, llaves para minería y martillos de acero forjado.</p>
+                        <span class="text-safety font-bold uppercase tracking-wider text-xs flex items-center group-hover:text-white transition-colors">
+                            Ver Especificaciones <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Base (Oculto por defecto) -->
+    <div id="productModal" class="fixed inset-0 z-50 flex items-center justify-center px-4 py-6 bg-slate-900/80">
+        <div class="absolute inset-0 cursor-pointer" onclick="closeProductModal()"></div>
+        
+        <div id="modalContent" class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto relative z-10 flex flex-col">
+            <!-- Header Modal -->
+            <div class="bg-slate-900 p-6 flex justify-between items-center sticky top-0 z-20">
+                <div>
+                    <span class="text-safety text-xs font-bold tracking-widest uppercase mb-1 block" id="modalCategory">Ficha Técnica</span>
+                    <h2 class="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter" id="modalTitle">Título del Producto</h2>
+                </div>
+                <button onclick="closeProductModal()" class="text-slate-400 hover:text-white bg-slate-800 hover:bg-safety rounded-full p-2 transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <!-- Cuerpo Modal -->
+            <div class="p-6 md:p-8" id="modalBody">
+                <!-- Contenido inyectado vía JS -->
+            </div>
+            
+            <!-- Footer Modal -->
+            <div class="bg-gray-50 border-t border-gray-200 p-6 flex justify-end">
+                <a href="#contacto" onclick="closeProductModal()" class="bg-safety text-white px-6 py-3 uppercase text-sm font-bold tracking-wider hover:bg-red-800 transition-colors rounded shadow-md">
+                    Solicitar Cotización
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contacto" class="bg-slate-900 pt-16 pb-8 border-t-4 border-safety">
+        <div class="max-w-7xl mx-auto px-4 md:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+                
+                <div class="col-span-1">
+                    <span class="text-3xl font-extrabold tracking-tighter text-white uppercase mb-6 block">
+                        Din<span class="text-safety">Storz</span>
+                    </span>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                        Especialistas en la fabricación y distribución de uniones Storz, válvulas y equipos contra incendios. Homologados bajo normativas DIN/EN para la exigente industria de Chile.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold uppercase tracking-widest text-sm mb-6 border-l-2 border-safety pl-3">Datos Técnicos</h4>
+                    <ul class="space-y-3 text-sm text-slate-400">
+                        <li class="flex items-center"><i data-lucide="chevron-right" class="w-4 h-4 mr-2 text-safety"></i> Distancia de Garras (Ka): 31mm a 133mm</li>
+                        <li class="flex items-center"><i data-lucide="chevron-right" class="w-4 h-4 mr-2 text-safety"></i> Normativas: EN ISO228-1 / DIN ISO 228-1</li>
+                        <li class="flex items-center"><i data-lucide="chevron-right" class="w-4 h-4 mr-2 text-safety"></i> Sellos: NBR (-30°C/+120°C) / FKM (-30°C/+200°C)</li>
+                        <li class="flex items-center"><i data-lucide="chevron-right" class="w-4 h-4 mr-2 text-safety"></i> Materiales: Aluminio Forjado, Bronce, SS316</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold uppercase tracking-widest text-sm mb-6 border-l-2 border-safety pl-3">Contacto Chile</h4>
+                    <ul class="space-y-4 text-sm text-slate-400">
+                        <li class="flex items-start">
+                            <i data-lucide="map-pin" class="w-5 h-5 mr-3 text-safety flex-shrink-0"></i>
+                            <span>Santiago, Región Metropolitana, Chile.</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i data-lucide="mail" class="w-5 h-5 mr-3 text-safety flex-shrink-0"></i>
+                            <a href="mailto:ventas@dinstorz.cl" class="hover:text-white transition-colors">ventas@dinstorz.cl</a>
+                        </li>
+                        <li class="flex items-center">
+                            <i data-lucide="phone" class="w-5 h-5 mr-3 text-safety flex-shrink-0"></i>
+                            <span>+56 9 0000 0000 (Cotizaciones Industriales)</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-slate-500">
+                <p>&copy; 2026 DinStorz Fire Equipment Chile. Todos los derechos reservados.</p>
+                <div class="mt-4 md:mt-0 font-semibold">
+                    Basado en catálogo oficial PAlfer Juan Carlos.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts de interactividad -->
+    <script>
+        // Inicializar Iconos Lucide
+        lucide.createIcons();
+
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Animations on Scroll
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOptions = { threshold: 0.1, rootMargin: "0px 0px -50px 0px" };
+        
+        const revealObserver = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, revealOptions);
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Base de datos de productos (Mapeado desde el PDF)
+        const productDatabase = {
+            'acoples': {
+                title: 'Uniones Storz (Succión y Descarga)',
+                category: 'Sistemas de Conexión',
+                description: 'Las uniones Storz son sistemas de acople rápido utilizados en redes contra incendios e industriales. Diseñadas para ser fáciles de usar, duraderas y confiables en situaciones de emergencia. Fabricadas mediante procesos de forjado y fundición.',
+                specs: [
+                    'Presión de Trabajo: 25 bar / 362 psi (Forjados), 16 bar / 232 psi (Fundición)',
+                    'Tamaños: DN25 hasta DN150',
+                    'Tipos de Hilo: BSPP (EN ISO228-1), BSPT (EN 10226-1), NPT (ANSI B 1.20.1)',
+                    'Distancia de Garras (Ka): Storz A (133mm), B (89mm), C (66mm), D (31mm), 65 (81mm), 38 (52mm).'
+                ],
+                tableHeaders: ['Código', 'Modelo', 'Ka (mm)', 'D (Hilo)', 'Material'],
+                tableRows: [
+                    ['L0812001', 'SZF25/25 (Hembra)', '31', 'G1"', 'Aluminio Forjado'],
+                    ['L0811006', 'SZM25 (Macho)', '31', '1"', 'Aluminio Forjado'],
+                    ['L0803277', 'SZT52/52 (Manguera)', '66', '52mm', 'Aluminio Forjado'],
+                    ['L0812009', 'SZF52/65 (Hembra)', '66', 'G2-1/2"', 'Aluminio Forjado'],
+                    ['L0803274', 'SZT65/65 (Manguera)', '81', '65mm', 'Aluminio Forjado'],
+                    ['L0803360', 'SZT75/75 (Manguera)', '89', '75mm', 'Aluminio Forjado'],
+                    ['L0803289', 'SZT110/110 (Manguera)', '133', '110mm', 'Aluminio Forjado'],
+                    ['L0815002', 'SZW75/52 (Reducción)', '89-66', '-', 'Aluminio Forjado']
+                ]
+            },
+            'tapas': {
+                title: 'Tapas Ciegas Storz con Cadena',
+                category: 'Accesorios y Cierre',
+                description: 'Tapas de bloqueo con seguro y cadena de retención (Serie SZC). Disponibles en múltiples aleaciones para adaptarse a entornos químicos, salinos (marítimos) o de agua dulce.',
+                specs: [
+                    'Opciones de Material: Acero Inoxidable (SS), Bronce (BR), Aluminio Forjado (AL Forging) y ABS.',
+                    'Aplicación: Sellado hermético de salidas en grifos e hidrantes.',
+                    'Sistema de Cadena: Acero para evitar pérdidas en campo.'
+                ],
+                tableHeaders: ['Modelo', 'Código (AL)', 'Código (Bronce)', 'Código (Inox)', 'Ka (mm)'],
+                tableRows: [
+                    ['SZC25', 'L0804074', 'L0804030', 'L0804002', '31'],
+                    ['SZC52', 'L0804075', 'L0804027', 'L0804006', '66'],
+                    ['SZC65', 'L0804091', 'L0804036', 'L0804008', '81'],
+                    ['SZC80 (B)', 'L0804124', 'L0804037', 'L0804010', '89'],
+                    ['SZC110 (A)', 'L0804072', 'L0804050', 'L0804012', '133']
+                ]
+            },
+            'mangueras': {
+                title: 'Mangueras OSW (Fabricación Alemana)',
+                category: 'Conducción de Fluidos',
+                description: 'Línea de mangueras premium OSW de fabricación alemana. Diseñadas con tejidos de alta tenacidad para soportar altas presiones de rotura y arrastre.',
+                specs: [
+                    'Origen: Made in Germany.',
+                    'Presión de Rotura: Desde 30 bar hasta 150 bar (según diámetro).',
+                    'Presión de Trabajo: Desde 12 bar hasta 60 bar (según diámetro).'
+                ],
+                tableHeaders: ['Diámetro', 'Presión de Rotura', 'Presión de Trabajo', 'Peso (g/m)'],
+                tableRows: [
+                    ['38 mm', '150 bar', '60 bar', '490 g/m'],
+                    ['52 mm', '60 bar', '24 bar', '475 g/m'],
+                    ['65 mm', '150 bar', '60 bar', '950 g/m'],
+                    ['75 mm', '50 bar', '20 bar', '780 g/m'],
+                    ['102 mm', '40 bar', '16 bar', '1350 g/m'],
+                    ['152 mm', '40 bar', '16 bar', '2150 g/m']
+                ]
+            },
+            'pitones': {
+                title: 'Pitones Multipropósito (Nozzles)',
+                category: 'Boquillas y Control',
+                description: 'Pitones contra incendios "Recoilless" (sin retroceso) que garantizan la seguridad del operador bajo altas presiones. Permiten ajustar el caudal y el patrón de rociado.',
+                specs: [
+                    'Presión Máxima: 360 PSI (Aprox. 25 Bar)',
+                    'Presión de Trabajo Recomendada: 100 PSI',
+                    'Materiales: Cuerpo de Aluminio, Válvula y Mango en ABS / Zinc-Aluminio (ZnAL).'
+                ],
+                tableHeaders: ['Modelo', 'Código', 'Medida', 'Salida (Outlet)'],
+                tableRows: [
+                    ['BOD4 Universal (AL/PP)', 'L0819004', '1"', '9mm / 12mm'],
+                    ['BOD4 Universal (AL/PP)', 'L0819005', '2"', '9mm / 12mm'],
+                    ['BOD6 Self Defence', 'L0819011', '2"', '9mm / 12mm'],
+                    ['Fire Nozzle (Pistola)', 'L0819006', '2"', 'Ajustable']
+                ]
+            },
+            'trifurcaciones': {
+                title: 'Gemelos y Trifurcaciones (Ball Dividers)',
+                category: 'Distribución de Caudal',
+                description: 'Sistemas divisores y recolectores de agua fabricados en fundición de aluminio de alta resistencia. Integran válvulas de bola operadas por palancas para control independiente.',
+                specs: [
+                    'Modelos: Bifurcaciones (2 vías) y Trifurcaciones (3 vías).',
+                    'Entradas/Salidas: Combinaciones estándar Storz B, C y D.',
+                    'Material: Aleación de Aluminio (AL).'
+                ],
+                tableHeaders: ['Tipo', 'Código', 'Configuración de Salida', 'Material'],
+                tableRows: [
+                    ['2 Vías (Gemelo)', 'L0807241', 'Entrada 52-C / Salidas C-C', 'Aluminio'],
+                    ['2 Vías (Gemelo)', 'L0807244', 'Entrada 75-B / Salidas C-C', 'Aluminio'],
+                    ['3 Vías (Trifurcación)', 'L0807234', 'Entrada C / Salidas D-C-D', 'Aluminio'],
+                    ['3 Vías (Trifurcación)', 'L0807236', 'Entrada C / Salidas B-C-B', 'Aluminio'],
+                    ['3 Vías (Trifurcación)', 'L0807237', 'Entrada B / Salidas C-B-C', 'Aluminio']
+                ]
+            },
+            'herramientas': {
+                title: 'Llaves y Accesorios de Maniobra',
+                category: 'Herramientas',
+                description: 'Herramientas esenciales para el correcto acople y desacople de uniones Storz, operando bajo normativas DIN. Fabricadas en acero al carbono (CS) y bronce.',
+                specs: [
+                    'Normativa: Llaves para hidrantes DIN3223-A / DIN3223-B.',
+                    'Materiales: Acero al Carbono (CS), Bronce, Aluminio.',
+                    'Opciones: Llaves con empuñadura de goma, llaves universales y martillos de minería.'
+                ],
+                tableHeaders: ['Herramienta', 'Código', 'Tipo/Medida', 'Material'],
+                tableRows: [
+                    ['Llave Universal Storz', 'L0816002', 'BOD1 (Para Acoples BC)', 'Acero al Carbono (CS)'],
+                    ['Llave Universal Storz', 'L0816001', 'BOD2 (Para Acoples ABC)', 'Acero al Carbono (CS)'],
+                    ['Martillo Pequeño', 'L0816025', '-', 'Acero 55#'],
+                    ['Martillo Grande', 'L0816026', '-', 'Acero 45#'],
+                    ['Llave de Hidrante (Roja)', 'L0816007', 'DIN3223-A', 'Acero al Carbono (CS)'],
+                    ['Llave Minera', 'L9002350', 'Especial', 'Acero al Carbono (CS)']
+                ]
+            }
+        };
+
+        const modal = document.getElementById('productModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalCategory = document.getElementById('modalCategory');
+        const modalBody = document.getElementById('modalBody');
+
+        function openProductModal(productId) {
+            const data = productDatabase[productId];
+            if (!data) return;
+
+            // Llenar Cabecera
+            modalTitle.textContent = data.title;
+            modalCategory.textContent = data.category;
+
+            // Generar HTML del cuerpo
+            let html = `
+                <p class="text-slate-600 mb-6 text-lg leading-relaxed">${data.description}</p>
+                
+                <h4 class="font-bold uppercase text-sm tracking-wider text-slate-900 border-b border-gray-200 pb-2 mb-4">Características Principales</h4>
+                <ul class="space-y-2 mb-8">
+            `;
+            
+            data.specs.forEach(spec => {
+                html += `<li class="flex items-start text-sm text-slate-600">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-safety mr-2 flex-shrink-0"></i>
+                    <span>${spec}</span>
+                </li>`;
+            });
+
+            html += `</ul>
+                <h4 class="font-bold uppercase text-sm tracking-wider text-slate-900 border-b border-gray-200 pb-2 mb-4">Tabla de Referencias</h4>
+                <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-800 text-xs uppercase tracking-wider">
+            `;
+
+            data.tableHeaders.forEach(th => {
+                html += `<th class="py-3 px-4 font-bold border-b border-gray-200">${th}</th>`;
+            });
+
+            html += `</tr></thead><tbody class="text-sm font-mono text-slate-600">`;
+
+            data.tableRows.forEach((row, index) => {
+                const bgClass = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+                html += `<tr class="${bgClass} hover:bg-red-50 transition-colors border-b border-gray-100">`;
+                row.forEach((cell, cellIndex) => {
+                    const fontClass = cellIndex === 0 ? 'font-bold text-slate-900' : '';
+                    html += `<td class="py-3 px-4 ${fontClass}">${cell}</td>`;
+                });
+                html += `</tr>`;
+            });
+
+            html += `</tbody></table></div>`;
+
+            modalBody.innerHTML = html;
+            
+            // Re-renderizar iconos nuevos inyectados en el modal
+            lucide.createIcons();
+
+            // Mostrar el modal con animación
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden'; // Prevenir scroll de fondo
+        }
+
+        function closeProductModal() {
+            modal.classList.remove('open');
+            document.body.style.overflow = ''; // Restaurar scroll
+        }
+    </script>
+</body>
+</html>
